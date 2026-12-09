@@ -9,6 +9,7 @@ class AppRoutes {
   static const start = '/';
   static const login = '/login';
   static const register = '/register';
+  static const modelSelection = '/model';
   static const patients = '/patients';
   static const newPatient = '/patients/new';
 

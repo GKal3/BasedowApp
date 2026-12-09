@@ -3,8 +3,8 @@ import 'package:supabase_flutter/supabase_flutter.dart' as sb;
 import '../models/evaluation.dart';
 import '../models/patient.dart';
 import 'patient_repository.dart';
+
 import 'dart:convert';
-import 'dart:io';
 import 'dart:typed_data';
 
 class SupabasePatientRepository implements PatientRepository {
@@ -20,12 +20,14 @@ class SupabasePatientRepository implements PatientRepository {
 
     // Copie modificabili delle righe.
     final rows = data
-        .map<Map<String, dynamic>>((r) => {
-              ...r,
-              'evaluations': ((r['evaluations'] as List?) ?? const [])
-                  .map((e) => Map<String, dynamic>.from(e as Map))
-                  .toList(),
-            })
+        .map<Map<String, dynamic>>(
+          (r) => {
+            ...r,
+            'evaluations': ((r['evaluations'] as List?) ?? const [])
+                .map((e) => Map<String, dynamic>.from(e as Map))
+                .toList(),
+          },
+        )
         .toList();
 
     // Percorsi del bucket (non locali, non già URL).
@@ -33,7 +35,10 @@ class SupabasePatientRepository implements PatientRepository {
     for (final r in rows) {
       for (final e in r['evaluations'] as List) {
         final p = (e as Map)['photo_path'] as String?;
-        if (p != null && p.isNotEmpty && !p.startsWith('/') && !p.startsWith('http')) {
+        if (p != null &&
+            p.isNotEmpty &&
+            !p.startsWith('/') &&
+            !p.startsWith('http')) {
           paths.add(p);
         }
       }
@@ -41,13 +46,17 @@ class SupabasePatientRepository implements PatientRepository {
 
     // URL firmati validi 6 ore, uno per foto, in parallelo.
     final urls = <String, String>{};
-    await Future.wait(paths.map((p) async {
-      try {
-        urls[p] = await _c.storage.from('photos').createSignedUrl(p, 6 * 3600);
-      } catch (_) {
-        // File mancante o errore: la foto resta con il segnaposto.
-      }
-    }));
+    await Future.wait(
+      paths.map((p) async {
+        try {
+          urls[p] = await _c.storage
+              .from('photos')
+              .createSignedUrl(p, 6 * 3600);
+        } catch (_) {
+          // File mancante o errore: la foto resta con il segnaposto.
+        }
+      }),
+    );
 
     for (final r in rows) {
       for (final e in r['evaluations'] as List) {
@@ -104,9 +113,15 @@ class SupabasePatientRepository implements PatientRepository {
     final local = e.photoPath;
     if (local != null && local.isNotEmpty) {
       photoStoragePath = '$base.jpg';
-      await storage.upload(
+      final photoBytes = e.photoBytes;
+      if (photoBytes == null) {
+        throw StateError(
+          'Impossibile caricare la foto: dati immagine mancanti.',
+        );
+      }
+      await storage.uploadBinary(
         photoStoragePath,
-        File(local),
+        photoBytes,
         fileOptions: const sb.FileOptions(
           contentType: 'image/jpeg',
           upsert: true,

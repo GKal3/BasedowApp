@@ -107,9 +107,13 @@ class EvalCard extends StatelessWidget {
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Expanded(child: _EyeBlock(label: 'OD', eye: e.od)),
+              Expanded(
+                child: _EyeBlock(label: 'OD', eye: e.od, casScore: e.casOd),
+              ),
               const SizedBox(width: 10),
-              Expanded(child: _EyeBlock(label: 'OS', eye: e.os)),
+              Expanded(
+                child: _EyeBlock(label: 'OS', eye: e.os, casScore: e.casOs),
+              ),
             ],
           ),
           if (hasSymptoms) ...[
@@ -120,7 +124,10 @@ class EvalCard extends StatelessWidget {
                 if (e.doloreRetrobulbare != null)
                   ('Dolore retrobulbare', formatYesNo(e.doloreRetrobulbare)),
                 if (e.doloreMovimentiOculari != null)
-                  ('Dolore nei movimenti', formatYesNo(e.doloreMovimentiOculari)),
+                  (
+                    'Dolore nei movimenti',
+                    formatYesNo(e.doloreMovimentiOculari),
+                  ),
               ],
             ),
           ],
@@ -131,16 +138,22 @@ class EvalCard extends StatelessWidget {
 }
 
 class _EyeBlock extends StatelessWidget {
-  const _EyeBlock({required this.label, required this.eye});
+  const _EyeBlock({
+    required this.label,
+    required this.eye,
+    required this.casScore,
+  });
 
   final String label;
   final EyeEvaluation eye;
+  final int? casScore;
 
   @override
   Widget build(BuildContext context) {
     return _InfoBox(
       label: label,
       lines: [
+        ('CAS', casScore == null ? '—/7' : '$casScore/7'),
         ('Iperemia', formatGrade(eye.iperemiaCongiuntivale)),
         ('Chemosi', formatGrade(eye.chemosiCongiuntivale)),
         ('Edema caruncola', formatYesNo(eye.edemaCaruncola)),
@@ -190,7 +203,12 @@ class _InfoBox extends StatelessWidget {
               padding: const EdgeInsets.only(bottom: 4),
               child: Text.rich(
                 TextSpan(
-                  style: AppText.t(11.5, w: FontWeight.w700, c: AppColors.muted, h: 1.35),
+                  style: AppText.t(
+                    11.5,
+                    w: FontWeight.w700,
+                    c: AppColors.muted,
+                    h: 1.35,
+                  ),
                   children: [
                     TextSpan(text: '$key: '),
                     TextSpan(

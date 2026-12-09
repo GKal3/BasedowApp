@@ -95,6 +95,10 @@ class _SummaryScreenState extends ConsumerState<SummaryScreen> {
             child: ListView(
               padding: const EdgeInsets.only(top: 16, bottom: 28),
               children: [
+                _CasSummary(
+                  rightEyeScore: draft.casScore(Eye.od),
+                  leftEyeScore: draft.casScore(Eye.os),
+                ),
                 for (final eye in Eye.values)
                   _SummarySection(
                     title: eye.label,
@@ -104,10 +108,17 @@ class _SummaryScreenState extends ConsumerState<SummaryScreen> {
                   ),
                 _SummarySection(
                   title: 'Sintomi',
-                  onEdit: () => context.push(AppRoutes.symptoms(id, edit: true)),
+                  onEdit: () =>
+                      context.push(AppRoutes.symptoms(id, edit: true)),
                   rows: [
-                    ('Dolore retrobulbare spontaneo', formatYesNo(draft.doloreRetrobulbare)),
-                    ('Dolore nei movimenti oculari', formatYesNo(draft.doloreMovimentiOculari)),
+                    (
+                      'Dolore retrobulbare spontaneo',
+                      formatYesNo(draft.doloreRetrobulbare),
+                    ),
+                    (
+                      'Dolore nei movimenti oculari',
+                      formatYesNo(draft.doloreMovimentiOculari),
+                    ),
                   ],
                 ),
                 Padding(
@@ -128,15 +139,67 @@ class _SummaryScreenState extends ConsumerState<SummaryScreen> {
   }
 
   List<(String, String)> _eyeRows(EyeEvaluation e) => [
-        ('Iperemia congiuntivale', formatGrade(e.iperemiaCongiuntivale)),
-        ('Chemosi congiuntivale', formatGrade(e.chemosiCongiuntivale)),
-        ('Edema caruncola/plica', formatYesNo(e.edemaCaruncola)),
-        ('Iperemia palpebrale', formatGrade(e.iperemiaPalpebrale)),
-        ('Edema palpebrale', formatGrade(e.edemaPalpebrale)),
-        ('MRD1', formatMm(e.mrd1)),
-        ('MRD2', formatMm(e.mrd2)),
-        ('Ampiezza rima palpebrale', formatMm(e.rima)),
-      ];
+    ('Iperemia congiuntivale', formatGrade(e.iperemiaCongiuntivale)),
+    ('Chemosi congiuntivale', formatGrade(e.chemosiCongiuntivale)),
+    ('Edema caruncola/plica', formatYesNo(e.edemaCaruncola)),
+    ('Iperemia palpebrale', formatGrade(e.iperemiaPalpebrale)),
+    ('Edema palpebrale', formatGrade(e.edemaPalpebrale)),
+    ('MRD1', formatMm(e.mrd1)),
+    ('MRD2', formatMm(e.mrd2)),
+    ('Ampiezza rima palpebrale', formatMm(e.rima)),
+  ];
+}
+
+class _CasSummary extends StatelessWidget {
+  const _CasSummary({required this.rightEyeScore, required this.leftEyeScore});
+
+  final int rightEyeScore;
+  final int leftEyeScore;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      margin: const EdgeInsets.fromLTRB(20, 0, 20, 16),
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: AppColors.sky50,
+        borderRadius: BorderRadius.circular(AppRadius.card),
+        border: Border.all(color: AppColors.sky300, width: 1.5),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            'CAS · Clinical Activity Score',
+            style: AppText.t(14, w: FontWeight.w800),
+          ),
+          const SizedBox(height: 10),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              _CasValue(label: 'OD', score: rightEyeScore),
+              _CasValue(label: 'OS', score: leftEyeScore),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _CasValue extends StatelessWidget {
+  const _CasValue({required this.label, required this.score});
+
+  final String label;
+  final int score;
+
+  @override
+  Widget build(BuildContext context) {
+    return Text(
+      '$label  $score/7',
+      style: AppText.t(16, w: FontWeight.w800, c: AppColors.navy),
+    );
+  }
 }
 
 /// Riquadro giallo chiaro con barra gialla a sinistra (`.section-retraction`).
@@ -176,16 +239,27 @@ class _SummarySection extends StatelessWidget {
                       children: [
                         Text(
                           title,
-                          style: AppText.t(13, w: FontWeight.w800, c: const Color(0xB3023047)),
+                          style: AppText.t(
+                            13,
+                            w: FontWeight.w800,
+                            c: const Color(0xB3023047),
+                          ),
                         ),
                         GestureDetector(
                           onTap: onEdit,
                           behavior: HitTestBehavior.opaque,
                           child: Padding(
-                            padding: const EdgeInsets.symmetric(vertical: 4, horizontal: 2),
+                            padding: const EdgeInsets.symmetric(
+                              vertical: 4,
+                              horizontal: 2,
+                            ),
                             child: Text(
                               'Modifica',
-                              style: AppText.t(12, w: FontWeight.w800, c: AppColors.orange),
+                              style: AppText.t(
+                                12,
+                                w: FontWeight.w800,
+                                c: AppColors.orange,
+                              ),
                             ),
                           ),
                         ),
@@ -194,7 +268,10 @@ class _SummarySection extends StatelessWidget {
                   ),
                   for (var i = 0; i < rows.length; i++)
                     Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 14,
+                        vertical: 13,
+                      ),
                       decoration: BoxDecoration(
                         border: i == rows.length - 1
                             ? null
@@ -208,7 +285,11 @@ class _SummarySection extends StatelessWidget {
                           Expanded(
                             child: Text(
                               rows[i].$1,
-                              style: AppText.t(13.5, w: FontWeight.w700, c: AppColors.muted),
+                              style: AppText.t(
+                                13.5,
+                                w: FontWeight.w700,
+                                c: AppColors.muted,
+                              ),
                             ),
                           ),
                           const SizedBox(width: 10),

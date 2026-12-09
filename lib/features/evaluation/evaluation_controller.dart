@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../models/evaluation.dart';
@@ -8,6 +10,7 @@ import '../../models/eye_boxes.dart';
 class EvaluationDraft {
   const EvaluationDraft({
     this.photoPath,
+    this.photoBytes,
     this.eyeBoxes,
     this.replacingEvaluationId,
     this.od = const EyeEvaluation(),
@@ -18,6 +21,7 @@ class EvaluationDraft {
 
   /// null = nessuna foto; '' = "continua senza foto" (solo debug).
   final String? photoPath;
+  final Uint8List? photoBytes;
   final EyeBoxes? eyeBoxes;
   final String? replacingEvaluationId;
   final EyeEvaluation od;
@@ -30,6 +34,19 @@ class EvaluationDraft {
   bool get symptomsComplete =>
       doloreRetrobulbare != null && doloreMovimentiOculari != null;
 
+  int casScore(Eye e) {
+    final evaluation = eye(e);
+    return [
+          evaluation.iperemiaCongiuntivale,
+          evaluation.chemosiCongiuntivale,
+          evaluation.iperemiaPalpebrale,
+          evaluation.edemaPalpebrale,
+        ].where((score) => score != null && score >= 1).length +
+        (evaluation.edemaCaruncola == true ? 1 : 0) +
+        (doloreRetrobulbare == true ? 1 : 0) +
+        (doloreMovimentiOculari == true ? 1 : 0);
+  }
+
   EvaluationDraft copyWith({
     EyeEvaluation? od,
     EyeEvaluation? os,
@@ -38,6 +55,7 @@ class EvaluationDraft {
   }) {
     return EvaluationDraft(
       photoPath: photoPath,
+      photoBytes: photoBytes,
       eyeBoxes: eyeBoxes,
       replacingEvaluationId: replacingEvaluationId,
       od: od ?? this.od,
@@ -49,15 +67,18 @@ class EvaluationDraft {
   }
 
   Evaluation toEvaluation() => Evaluation(
-        id: 'e_${newId()}',
-        date: DateTime.now(),
-        photoPath: photoPath,
-        eyeBoxes: eyeBoxes,
-        od: od,
-        os: os,
-        doloreRetrobulbare: doloreRetrobulbare,
-        doloreMovimentiOculari: doloreMovimentiOculari,
-      );
+    id: 'e_${newId()}',
+    date: DateTime.now(),
+    photoPath: photoPath,
+    photoBytes: photoBytes,
+    eyeBoxes: eyeBoxes,
+    od: od,
+    os: os,
+    doloreRetrobulbare: doloreRetrobulbare,
+    doloreMovimentiOculari: doloreMovimentiOculari,
+    casOd: casScore(Eye.od),
+    casOs: casScore(Eye.os),
+  );
 }
 
 class EvaluationDraftController extends Notifier<EvaluationDraft> {
@@ -69,9 +90,10 @@ class EvaluationDraftController extends Notifier<EvaluationDraft> {
   }
 
   /// Una nuova foto sostituisce anche i box della precedente.
-  void setPhoto(String path, [EyeBoxes? boxes]) {
+  void setPhoto(String path, [EyeBoxes? boxes, Uint8List? bytes]) {
     state = EvaluationDraft(
       photoPath: path,
+      photoBytes: bytes,
       eyeBoxes: boxes,
       replacingEvaluationId: state.replacingEvaluationId,
       od: state.od,
@@ -106,5 +128,5 @@ class EvaluationDraftController extends Notifier<EvaluationDraft> {
 
 final evaluationDraftProvider =
     NotifierProvider<EvaluationDraftController, EvaluationDraft>(
-  EvaluationDraftController.new,
-);
+      EvaluationDraftController.new,
+    );

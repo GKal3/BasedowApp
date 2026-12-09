@@ -19,9 +19,14 @@ import 'eye_detector.dart';
 
 /// Passo 1: scatto della foto del volto con sagoma guida.
 class CameraScreen extends ConsumerStatefulWidget {
-  const CameraScreen({super.key, required this.patientId});
+  const CameraScreen({
+    super.key,
+    required this.patientId,
+    this.simpleMode = false,
+  });
 
   final String patientId;
+  final bool simpleMode;
 
   @override
   ConsumerState<CameraScreen> createState() => _CameraScreenState();
@@ -55,7 +60,7 @@ class _CameraScreenState extends ConsumerState<CameraScreen>
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
-    if (!kIsWeb) _tracker = LiveFaceGuide();
+    if (!kIsWeb && !widget.simpleMode) _tracker = LiveFaceGuide();
     _setup();
   }
 
@@ -117,8 +122,8 @@ class _CameraScreenState extends ConsumerState<CameraScreen>
       imageFormatGroup: kIsWeb
           ? null
           : (Platform.isAndroid
-              ? ImageFormatGroup.nv21
-              : ImageFormatGroup.bgra8888),
+                ? ImageFormatGroup.nv21
+                : ImageFormatGroup.bgra8888),
     );
     try {
       await controller.initialize();
@@ -231,15 +236,18 @@ class _CameraScreenState extends ConsumerState<CameraScreen>
       EyeBoxes? boxes;
       if (!kIsWeb) {
         final camera = _cameras[_cameraIndex];
-        final mirrored = camera.lensDirection == CameraLensDirection.front &&
+        final mirrored =
+            camera.lensDirection == CameraLensDirection.front &&
             _frontPhotoIsMirrored;
         boxes = await ref
             .read(eyeDetectorProvider)
             .detect(file.path, mirrored: mirrored);
         if (!mounted) return;
         if (boxes == null) {
-          setState(() => _notice =
-              'Volto non rilevato. Riprova inquadrando bene il viso.');
+          setState(
+            () => _notice =
+                'Volto non rilevato. Riprova inquadrando bene il viso.',
+          );
           Future.delayed(const Duration(seconds: 3), () {
             if (mounted && _notice != null) setState(() => _notice = null);
           });
@@ -248,12 +256,16 @@ class _CameraScreenState extends ConsumerState<CameraScreen>
         }
       }
 
-      ref.read(evaluationDraftProvider.notifier).setPhoto(file.path, boxes);
+      final photoBytes = await file.readAsBytes();
+      ref
+          .read(evaluationDraftProvider.notifier)
+          .setPhoto(file.path, boxes, photoBytes);
       await _goToEyes();
     } on FaceNotFrontalException {
       if (!mounted) return;
-      setState(() =>
-          _notice = 'Il viso non è frontale. Guarda dritto e riprova.');
+      setState(
+        () => _notice = 'Il viso non è frontale. Guarda dritto e riprova.',
+      );
       Future.delayed(const Duration(seconds: 3), () {
         if (mounted && _notice != null) setState(() => _notice = null);
       });
@@ -293,7 +305,7 @@ class _CameraScreenState extends ConsumerState<CameraScreen>
       onBack: () => context.pop(),
       child: Column(
         children: [
-          const _InstructionBanner(),
+          _InstructionBanner(simpleMode: widget.simpleMode),
           Expanded(
             child: LayoutBuilder(
               builder: (context, c) {
@@ -323,34 +335,38 @@ class _CameraScreenState extends ConsumerState<CameraScreen>
                                   controller: _controller,
                                   starting: _starting,
                                 ),
-                                const _GuideShade(),
-                                const _ThirdsGrid(),
-                                // Sagoma: gialla quando il viso è allineato.
-                                ValueListenableBuilder<GuideResult>(
-                                  valueListenable: _guide,
-                                  builder: (_, g, _) =>
-                                      _FaceMask(aligned: g.aligned),
-                                ),
-                                Positioned(
-                                  top: 16,
-                                  left: 16,
-                                  right: 16,
-                                  child: Center(
-                                    child: ValueListenableBuilder<GuideResult>(
-                                      valueListenable: _guide,
-                                      builder: (_, g, _) => _StatusPill(
-                                        text: _error ??
-                                            _notice ??
-                                            (ready
-                                                ? g.message
-                                                : 'Avvio fotocamera…'),
-                                        ok: _error == null &&
-                                            _notice == null &&
-                                            g.aligned,
-                                      ),
+                                if (!widget.simpleMode) ...[
+                                  const _GuideShade(),
+                                  const _ThirdsGrid(),
+                                  ValueListenableBuilder<GuideResult>(
+                                    valueListenable: _guide,
+                                    builder: (_, g, _) =>
+                                        _FaceMask(aligned: g.aligned),
+                                  ),
+                                  Positioned(
+                                    top: 16,
+                                    left: 16,
+                                    right: 16,
+                                    child: Center(
+                                      child:
+                                          ValueListenableBuilder<GuideResult>(
+                                            valueListenable: _guide,
+                                            builder: (_, g, _) => _StatusPill(
+                                              text:
+                                                  _error ??
+                                                  _notice ??
+                                                  (ready
+                                                      ? g.message
+                                                      : 'Avvio fotocamera…'),
+                                              ok:
+                                                  _error == null &&
+                                                  _notice == null &&
+                                                  g.aligned,
+                                            ),
+                                          ),
                                     ),
                                   ),
-                                ),
+                                ],
                               ],
                             ),
                           ),
@@ -376,7 +392,8 @@ class _CameraScreenState extends ConsumerState<CameraScreen>
                                 ValueListenableBuilder<GuideResult>(
                                   valueListenable: _guide,
                                   builder: (_, g, _) => _ShutterButton(
-                                    enabled: ready &&
+                                    enabled:
+                                        ready &&
                                         !_capturing &&
                                         (!_requireAlignment ||
                                             g.aligned ||
@@ -391,8 +408,9 @@ class _CameraScreenState extends ConsumerState<CameraScreen>
                             if (_error != null) ...[
                               const SizedBox(height: 10),
                               Padding(
-                                padding:
-                                    const EdgeInsets.symmetric(horizontal: 20),
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 20,
+                                ),
                                 child: Text(
                                   "Consenti l'accesso alla fotocamera dalle impostazioni per continuare.",
                                   textAlign: TextAlign.center,
@@ -437,7 +455,9 @@ class _CameraScreenState extends ConsumerState<CameraScreen>
 }
 
 class _InstructionBanner extends StatelessWidget {
-  const _InstructionBanner();
+  const _InstructionBanner({required this.simpleMode});
+
+  final bool simpleMode;
 
   @override
   Widget build(BuildContext context) {
@@ -458,18 +478,18 @@ class _InstructionBanner extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'Inquadra il volto del paziente',
+                  simpleMode
+                      ? 'Scatta una foto frontale del volto'
+                      : 'Inquadra il volto del paziente',
                   style: AppText.t(14, w: FontWeight.w800),
                 ),
                 const SizedBox(height: 2),
                 Text(
-                  'Il volto deve rientrare completamente nella sagoma guida '
-                  'al centro dello schermo.',
-                  style: AppText.t(
-                    12.5,
-                    c: const Color(0xCC023047),
-                    h: 1.4,
-                  ),
+                  simpleMode
+                      ? 'Assicurati che il viso sia ben visibile e centrato.'
+                      : 'Il volto deve rientrare completamente nella sagoma guida '
+                            'al centro dello schermo.',
+                  style: AppText.t(12.5, c: const Color(0xCC023047), h: 1.4),
                 ),
               ],
             ),
@@ -493,7 +513,9 @@ class _Preview extends StatelessWidget {
       return ColoredBox(
         color: AppColors.cameraBg,
         child: starting
-            ? const Center(child: CircularProgressIndicator(color: AppColors.sky300))
+            ? const Center(
+                child: CircularProgressIndicator(color: AppColors.sky300),
+              )
             : null,
       );
     }
@@ -552,8 +574,16 @@ class _ThirdsPainter extends CustomPainter {
       ..color = const Color(0x66FFFFFF)
       ..strokeWidth = 1;
     for (final f in [1 / 3, 2 / 3]) {
-      canvas.drawLine(Offset(size.width * f, 0), Offset(size.width * f, size.height), paint);
-      canvas.drawLine(Offset(0, size.height * f), Offset(size.width, size.height * f), paint);
+      canvas.drawLine(
+        Offset(size.width * f, 0),
+        Offset(size.width * f, size.height),
+        paint,
+      );
+      canvas.drawLine(
+        Offset(0, size.height * f),
+        Offset(size.width, size.height * f),
+        paint,
+      );
     }
   }
 

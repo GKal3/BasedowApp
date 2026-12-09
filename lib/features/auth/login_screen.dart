@@ -40,7 +40,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
         .read(authProvider.notifier)
         .signIn(_email.text, _password.text);
     if (!mounted) return;
-    // Se il login riesce, il router reindirizza da solo alla dashboard.
+    // Se il login riesce, il router apre la selezione del modello.
     setState(() {
       _loading = false;
       _error = error;
@@ -51,8 +51,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   Widget build(BuildContext context) {
     return AuthScaffold(
       title: 'Bentornato/a',
-      subtitle:
-          'Accedi per gestire i tuoi pazienti e le valutazioni di orbitopatia basedowiana.',
+      subtitle: 'Accedi per gestire i tuoi pazienti e le valutazioni di orbitopatia basedowiana.',
       children: [
         FormErrorBox(message: _error),
         AppTextField(
