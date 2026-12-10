@@ -5,6 +5,7 @@ import 'patient_repository.dart';
 import 'supabase_auth_repository.dart';
 import 'supabase_patient_repository.dart';
 import '../features/evaluation/eye_detector.dart';
+import '../features/evaluation/marker_detector.dart';
 
 final authRepositoryProvider = Provider<AuthRepository>(
   (ref) => SupabaseAuthRepository(),
@@ -19,3 +20,7 @@ final eyeDetectorProvider = Provider<EyeDetector>((ref) {
   ref.onDispose(d.dispose);
   return d;
 });
+
+final markerDetectorProvider = Provider<MarkerDetector>(
+  (ref) => OpenCvMarkerDetector(),
+);

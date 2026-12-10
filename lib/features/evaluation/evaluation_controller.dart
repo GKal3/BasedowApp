@@ -6,12 +6,14 @@ import '../../models/evaluation.dart';
 import '../../models/eye_evaluation.dart';
 import '../../shared/formatters.dart';
 import '../../models/eye_boxes.dart';
+import '../../models/calibration.dart';
 
 class EvaluationDraft {
   const EvaluationDraft({
     this.photoPath,
     this.photoBytes,
     this.eyeBoxes,
+    this.calibration,
     this.replacingEvaluationId,
     this.od = const EyeEvaluation(),
     this.os = const EyeEvaluation(),
@@ -23,6 +25,7 @@ class EvaluationDraft {
   final String? photoPath;
   final Uint8List? photoBytes;
   final EyeBoxes? eyeBoxes;
+  final Calibration? calibration;
   final String? replacingEvaluationId;
   final EyeEvaluation od;
   final EyeEvaluation os;
@@ -57,6 +60,7 @@ class EvaluationDraft {
       photoPath: photoPath,
       photoBytes: photoBytes,
       eyeBoxes: eyeBoxes,
+      calibration: calibration,
       replacingEvaluationId: replacingEvaluationId,
       od: od ?? this.od,
       os: os ?? this.os,
@@ -72,6 +76,7 @@ class EvaluationDraft {
     photoPath: photoPath,
     photoBytes: photoBytes,
     eyeBoxes: eyeBoxes,
+    calibration: calibration,
     od: od,
     os: os,
     doloreRetrobulbare: doloreRetrobulbare,
@@ -90,11 +95,17 @@ class EvaluationDraftController extends Notifier<EvaluationDraft> {
   }
 
   /// Una nuova foto sostituisce anche i box della precedente.
-  void setPhoto(String path, [EyeBoxes? boxes, Uint8List? bytes]) {
+  void setPhoto(
+    String path, [
+    EyeBoxes? boxes,
+    Uint8List? bytes,
+    Calibration? calibration,
+  ]) {
     state = EvaluationDraft(
       photoPath: path,
       photoBytes: bytes,
       eyeBoxes: boxes,
+      calibration: calibration,
       replacingEvaluationId: state.replacingEvaluationId,
       od: state.od,
       os: state.os,

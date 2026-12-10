@@ -2,6 +2,7 @@ import 'dart:typed_data';
 
 import 'eye_evaluation.dart';
 import 'eye_boxes.dart';
+import 'calibration.dart';
 
 /// Valutazione salvata di un paziente.
 class Evaluation {
@@ -13,6 +14,7 @@ class Evaluation {
     this.photoPath,
     this.photoBytes,
     this.eyeBoxes,
+    this.calibration,
     this.doloreRetrobulbare,
     this.doloreMovimentiOculari,
     this.casOd,
@@ -28,6 +30,7 @@ class Evaluation {
   /// Bytes della foto acquisita, usati per upload anche sul web.
   final Uint8List? photoBytes;
   final EyeBoxes? eyeBoxes;
+  final Calibration? calibration;
   final EyeEvaluation od;
   final EyeEvaluation os;
   final bool? doloreRetrobulbare;
@@ -51,6 +54,7 @@ class Evaluation {
     'dolore_movimenti_oculari': doloreMovimentiOculari,
     'cas_od': casOd,
     'cas_os': casOs,
+    'calibration': calibration?.toMap(),
   };
 
   factory Evaluation.fromMap(Map<String, dynamic> m) => Evaluation(
@@ -63,5 +67,8 @@ class Evaluation {
     doloreMovimentiOculari: m['dolore_movimenti_oculari'] as bool?,
     casOd: m['cas_od'] as int?,
     casOs: m['cas_os'] as int?,
+    calibration: m['calibration'] == null
+      ? null
+      : Calibration.fromMap(m['calibration'] as Map<String, dynamic>),
   );
 }

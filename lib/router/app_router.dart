@@ -92,8 +92,8 @@ final routerProvider = Provider<GoRouter>((ref) {
                 path: 'evaluation/camera',
                 builder: (_, s) => CameraScreen(
                   patientId: s.pathParameters['id']!,
-                  simpleMode:
-                      ref.read(appModelProvider) == AppModel.simpleCamera,
+                  simpleMode: ref.read(appModelProvider) == AppModel.simpleCamera,
+                  markerMode: ref.read(appModelProvider) == AppModel.futureImplementation,
                 ),
               ),
               GoRoute(

@@ -16,6 +16,8 @@ import '../../theme/app_theme.dart';
 import 'evaluation_controller.dart';
 import 'live_face_guide.dart';
 import 'eye_detector.dart';
+import '../../models/calibration.dart';
+import 'marker_detector.dart';
 
 /// Passo 1: scatto della foto del volto con sagoma guida.
 class CameraScreen extends ConsumerStatefulWidget {
@@ -23,10 +25,12 @@ class CameraScreen extends ConsumerStatefulWidget {
     super.key,
     required this.patientId,
     this.simpleMode = false,
+    this.markerMode = false,
   });
 
   final String patientId;
   final bool simpleMode;
+  final bool markerMode;
 
   @override
   ConsumerState<CameraScreen> createState() => _CameraScreenState();
@@ -50,6 +54,7 @@ class _CameraScreenState extends ConsumerState<CameraScreen>
   /// true = lo scatto resta bloccato finché il viso non è allineato.
   /// Lascialo false finché non hai tarato la guida sul tuo telefono.
   static const _requireAlignment = true;
+  static const _showMarkerDebug = true;       /// DEBUG
 
   /// La foto scattata con la fotocamera FRONTALE è a specchio (come il selfie)?
   /// Con la posteriore la foto è sempre "vera". Se con la frontale nella
@@ -234,6 +239,7 @@ class _CameraScreenState extends ConsumerState<CameraScreen>
 
       // ML Kit esiste solo su Android/iOS: su Chrome salto il rilevamento.
       EyeBoxes? boxes;
+      Calibration? calibration;
       if (!kIsWeb) {
         final camera = _cameras[_cameraIndex];
         final mirrored =
@@ -254,12 +260,46 @@ class _CameraScreenState extends ConsumerState<CameraScreen>
           _startTracking(c);
           return;
         }
+        if (widget.markerMode) {
+          calibration = await ref
+              .read(markerDetectorProvider)
+              .detect(file.path, boxes);
+          if (!mounted) return;
+
+          /// DEBUG - start
+          if (_showMarkerDebug) {
+            await showDialog<void>(
+              context: context,
+              builder: (ctx) => AlertDialog(
+                title: Text(calibration == null ? 'Pallino NON trovato' : 'Pallino trovato'),
+                content: Text(OpenCvMarkerDetector.lastDebug),
+                actions: [
+                  TextButton(
+                    onPressed: () => Navigator.of(ctx).pop(),
+                    child: const Text('OK'),
+                  ),
+                ],
+              ),
+            );
+            if (!mounted) return;
+          }
+          /// DEBUG - end
+
+          if (calibration == null) {
+            setState(() => _notice = 'Pallino non rilevato. Riprova.');
+            Future.delayed(const Duration(seconds: 3), () {
+              if (mounted && _notice != null) setState(() => _notice = null);
+            });
+            _startTracking(c);
+            return;
+          }
+        }
       }
 
       final photoBytes = await file.readAsBytes();
       ref
           .read(evaluationDraftProvider.notifier)
-          .setPhoto(file.path, boxes, photoBytes);
+          .setPhoto(file.path, boxes, photoBytes, calibration);
       await _goToEyes();
     } on FaceNotFrontalException {
       if (!mounted) return;
