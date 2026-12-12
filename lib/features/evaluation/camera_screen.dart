@@ -384,9 +384,9 @@ class _CameraScreenState extends ConsumerState<CameraScreen>
                                   controller: _controller,
                                   starting: _starting,
                                 ),
+                                const _ThirdsGrid(),
                                 if (!widget.simpleMode) ...[
                                   const _GuideShade(),
-                                  const _ThirdsGrid(),
                                   ValueListenableBuilder<GuideResult>(
                                     valueListenable: _guide,
                                     builder: (_, g, _) =>
