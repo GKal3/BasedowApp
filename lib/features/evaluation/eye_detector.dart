@@ -16,8 +16,8 @@ abstract class EyeDetector {
   /// Rileva gli occhi sulla foto scattata. Null se non c'è esattamente un
   /// volto o gli occhi non sono rilevati.
   ///
-  /// [mirrored] = true se la foto è a specchio (come in un selfie): in quel
-  /// caso l'occhio destro del paziente (OD) sta a DESTRA nell'immagine.
+  /// [mirrored] = true se i pixel del file sono specchiati (non solo
+  /// l'anteprima): in quel caso OD sta a DESTRA nell'immagine.
   Future<EyeBoxes?> detect(String photoPath, {bool mirrored = false});
   void dispose();
 }

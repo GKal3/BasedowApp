@@ -56,10 +56,8 @@ class _CameraScreenState extends ConsumerState<CameraScreen>
   static const _requireAlignment = true;
   static const _showMarkerDebug = true;       /// DEBUG
 
-  /// La foto scattata con la fotocamera FRONTALE è a specchio (come il selfie)?
-  /// Con la posteriore la foto è sempre "vera". Se con la frontale nella
-  /// schermata "occhio destro" vedi l'occhio sbagliato, cambia true/false.
-  static const _frontPhotoIsMirrored = true;
+  /// La fotocamera specchia l'anteprima frontale, ma non il file dello scatto.
+  static const _frontPhotoIsMirrored = false;
 
   @override
   void initState() {
