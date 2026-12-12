@@ -299,7 +299,7 @@ class _CameraScreenState extends ConsumerState<CameraScreen>
             Future.delayed(const Duration(seconds: 3), () {
               if (mounted && _notice != null) setState(() => _notice = null);
             });
-            _startTracking(c);
+            await _startCamera();
             return;
           }
         }
