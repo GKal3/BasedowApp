@@ -3,6 +3,7 @@ import 'package:opencv_dart/opencv_dart.dart' as cv;
 
 import '../../models/calibration.dart';
 import '../../models/eye_boxes.dart';
+import 'dart:typed_data';
 
 abstract class MarkerDetector {
   /// Cerca il pallino verde sulla fronte. Null se non lo trova.
@@ -15,12 +16,13 @@ class OpenCvMarkerDetector implements MarkerDetector {
 
   // Verde in HSV OpenCV (H 0..179). Da tarare con le tue foto.
   static const _hLow = 40, _hHigh = 85;
-  static const _sLow = 80, _vLow = 60;
+  static const _sLow = 110, _vLow = 60;
 
   static const _minCircularity = 0.7;
 
   /// DEBUG
   static String lastDebug = '';
+  static Uint8List? lastMask;
 
   @override
   Future<Calibration?> detect(String photoPath, EyeBoxes boxes) async {
@@ -66,6 +68,8 @@ class OpenCvMarkerDetector implements MarkerDetector {
       k,
     );
     final cleanPx = cv.countNonZero(clean);   /// DEBUG
+    final (_, pngBytes) = cv.imencode('.png', clean);   /// DEBUG
+    lastMask = pngBytes;                                /// DEBUG
 
     // 4. Contorni e scelta del candidato più circolare.
     final (contours, _) = cv.findContours(
@@ -82,6 +86,7 @@ class OpenCvMarkerDetector implements MarkerDetector {
     var seen = 0;           /// DEBUG
     double bestCirc = 0;    /// DEBUG
 
+    double bestArea = 0;
     for (var i = 0; i < contours.length; i++) {
       final c = contours[i];
       final area = cv.contourArea(c);
@@ -95,6 +100,7 @@ class OpenCvMarkerDetector implements MarkerDetector {
       final score = circularity * area;
       if (score > bestScore) {
         bestScore = score;
+        bestArea = area;
         final (center, radius) = cv.minEnclosingCircle(c);
         bestCenter = center;
         bestRadius = radius;
@@ -124,15 +130,17 @@ class OpenCvMarkerDetector implements MarkerDetector {
       return null;
     }
 
-    final mmPerPx = markerDiameterMm / (bestRadius * 2);
+    final radiusEq = math.sqrt(bestArea / math.pi);
+    final mmPerPx = markerDiameterMm / (radiusEq * 2);
+
     lastDebug = '$info\n'
-        'raggio: ${bestRadius.toStringAsFixed(1)} px\n'
+        'raggio: ${radiusEq.toStringAsFixed(1)} px\n'
         'mm/px: ${mmPerPx.toStringAsFixed(4)}';
 
     return Calibration(
       centerX: (x0 + bestCenter.x) / w,
       centerY: (y0 + bestCenter.y) / h,
-      radiusPx: bestRadius,
+      radiusPx: radiusEq,
       mmPerPx: mmPerPx,
     );
   }

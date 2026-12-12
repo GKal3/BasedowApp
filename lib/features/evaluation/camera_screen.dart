@@ -272,7 +272,18 @@ class _CameraScreenState extends ConsumerState<CameraScreen>
               context: context,
               builder: (ctx) => AlertDialog(
                 title: Text(calibration == null ? 'Pallino NON trovato' : 'Pallino trovato'),
-                content: Text(OpenCvMarkerDetector.lastDebug),
+                content: SingleChildScrollView(
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(OpenCvMarkerDetector.lastDebug),
+                      if (OpenCvMarkerDetector.lastMask != null) ...[
+                        const SizedBox(height: 10),
+                        Image.memory(OpenCvMarkerDetector.lastMask!),
+                      ],
+                    ],
+                  ),
+                ),
                 actions: [
                   TextButton(
                     onPressed: () => Navigator.of(ctx).pop(),
