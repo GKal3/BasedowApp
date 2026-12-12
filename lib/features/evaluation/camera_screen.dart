@@ -243,14 +243,17 @@ class _CameraScreenState extends ConsumerState<CameraScreen>
         final mirrored =
             camera.lensDirection == CameraLensDirection.front &&
             _frontPhotoIsMirrored;
-        boxes = await ref
-            .read(eyeDetectorProvider)
-            .detect(file.path, mirrored: mirrored);
+        try {
+          boxes = await ref
+              .read(eyeDetectorProvider)
+              .detect(file.path, mirrored: mirrored);
+        } on FaceNotFrontalException {
+          if (!widget.simpleMode) rethrow; // in modalità semplice si prosegue
+        }
         if (!mounted) return;
-        if (boxes == null) {
+        if (boxes == null && !widget.simpleMode) {
           setState(
-            () => _notice =
-                'Volto non rilevato. Riprova inquadrando bene il viso.',
+            () => _notice = 'Volto non rilevato. Riprova inquadrando bene il viso.',
           );
           Future.delayed(const Duration(seconds: 3), () {
             if (mounted && _notice != null) setState(() => _notice = null);
@@ -258,7 +261,7 @@ class _CameraScreenState extends ConsumerState<CameraScreen>
           _startTracking(c);
           return;
         }
-        if (widget.markerMode) {
+        if (widget.markerMode && boxes != null) {
           calibration = await ref
               .read(markerDetectorProvider)
               .detect(file.path, boxes);
