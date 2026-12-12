@@ -32,6 +32,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
       appBar: NavyAppBar(
         title: 'I miei pazienti',
         subtitle: user?.fullName,
+        onBack: () => context.go(AppRoutes.modelSelection),
         trailing: LogoutPill(
           onTap: () => ref.read(authProvider.notifier).signOut(),
         ),
