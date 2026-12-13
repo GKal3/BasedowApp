@@ -85,7 +85,21 @@ class _EyeAssessmentScreenState extends ConsumerState<EyeAssessmentScreen> {
         children: [
           // Foto fissa in alto: scorrono solo i parametri.
           // Con la tastiera aperta la nascondo per lasciare spazio ai campi MRD.
-          if (!keyboardOpen) PhotoFixedHeader(path: draft.photoPath, eye: eye, boxes: draft.eyeBoxes),
+          if (!keyboardOpen)
+            PhotoFixedHeader(
+              path: draft.photoPath,
+              eye: eye,
+              boxes: draft.eyeBoxes,
+            ),
+          if (keyboardOpen)
+            Align(
+              alignment: Alignment.centerRight,
+              child: TextButton.icon(
+                onPressed: () => FocusScope.of(context).unfocus(),
+                icon: const Icon(Icons.keyboard_hide),
+                label: const Text('Nascondi tastiera'),
+              ),
+            ),
           Expanded(
             child: SingleChildScrollView(
               padding: const EdgeInsets.fromLTRB(20, 20, 20, 28),

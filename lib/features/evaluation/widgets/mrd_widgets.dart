@@ -21,9 +21,9 @@ class MrdBlock extends StatelessWidget {
   final ValueChanged<double?> onChanged;
 
   OutlineInputBorder _border(Color c) => OutlineInputBorder(
-        borderRadius: BorderRadius.circular(AppRadius.small),
-        borderSide: BorderSide(color: c, width: 1.5),
-      );
+    borderRadius: BorderRadius.circular(AppRadius.small),
+    borderSide: BorderSide(color: c, width: 1.5),
+  );
 
   @override
   Widget build(BuildContext context) {
@@ -55,7 +55,12 @@ class MrdBlock extends StatelessWidget {
               Expanded(
                 child: TextField(
                   controller: controller,
-                  keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                  keyboardType: const TextInputType.numberWithOptions(
+                    decimal: true,
+                  ),
+                  textInputAction: TextInputAction.done,
+                  onSubmitted: (_) => FocusScope.of(context).unfocus(),
+                  onTapOutside: (_) => FocusScope.of(context).unfocus(),
                   inputFormatters: [
                     FilteringTextInputFormatter.allow(RegExp(r'[0-9.,]')),
                   ],
@@ -66,11 +71,17 @@ class MrdBlock extends StatelessWidget {
                   },
                   decoration: InputDecoration(
                     hintText: '0.0',
-                    hintStyle: AppText.t(18, w: FontWeight.w800, c: AppColors.muted2),
+                    hintStyle: AppText.t(
+                      18,
+                      w: FontWeight.w800,
+                      c: AppColors.muted2,
+                    ),
                     filled: true,
                     fillColor: AppColors.white,
-                    contentPadding:
-                        const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                    contentPadding: const EdgeInsets.symmetric(
+                      horizontal: 14,
+                      vertical: 12,
+                    ),
                     border: _border(AppColors.cardBorder),
                     enabledBorder: _border(AppColors.cardBorder),
                     focusedBorder: _border(AppColors.sky300),
@@ -78,7 +89,10 @@ class MrdBlock extends StatelessWidget {
                 ),
               ),
               const SizedBox(width: 8),
-              Text('mm', style: AppText.t(14, w: FontWeight.w700, c: AppColors.muted)),
+              Text(
+                'mm',
+                style: AppText.t(14, w: FontWeight.w700, c: AppColors.muted),
+              ),
             ],
           ),
         ],
@@ -111,12 +125,20 @@ class RimaResult extends StatelessWidget {
               children: [
                 Text(
                   'Ampiezza rima palpebrale (MRD1 + MRD2)',
-                  style: AppText.t(13, w: FontWeight.w700, c: const Color(0xE6FFFFFF)),
+                  style: AppText.t(
+                    13,
+                    w: FontWeight.w700,
+                    c: const Color(0xE6FFFFFF),
+                  ),
                 ),
                 const SizedBox(height: 4),
                 Text(
                   'Valore normale: 9–10 mm',
-                  style: AppText.t(11.5, w: FontWeight.w700, c: AppColors.amber),
+                  style: AppText.t(
+                    11.5,
+                    w: FontWeight.w700,
+                    c: AppColors.amber,
+                  ),
                 ),
               ],
             ),
