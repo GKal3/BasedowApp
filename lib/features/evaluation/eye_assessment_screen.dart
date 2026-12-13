@@ -91,15 +91,6 @@ class _EyeAssessmentScreenState extends ConsumerState<EyeAssessmentScreen> {
               eye: eye,
               boxes: draft.eyeBoxes,
             ),
-          if (keyboardOpen)
-            Align(
-              alignment: Alignment.centerRight,
-              child: TextButton.icon(
-                onPressed: () => FocusScope.of(context).unfocus(),
-                icon: const Icon(Icons.keyboard_hide),
-                label: const Text('Nascondi tastiera'),
-              ),
-            ),
           Expanded(
             child: SingleChildScrollView(
               padding: const EdgeInsets.fromLTRB(20, 20, 20, 28),
