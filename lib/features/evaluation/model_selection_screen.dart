@@ -18,42 +18,58 @@ class ModelSelectionScreen extends ConsumerWidget {
     return Scaffold(
       body: GradientBackground(
         child: SafeArea(
-          child: Center(
-            child: SingleChildScrollView(
-              padding: const EdgeInsets.symmetric(horizontal: 30, vertical: 40),
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 360),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    Text(
-                      'Scegli il modello dell’app',
-                      textAlign: TextAlign.center,
-                      style: AppText.t(21, w: FontWeight.w800),
+          child: Stack(
+            children: [
+              Center(
+                child: SingleChildScrollView(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 30,
+                    vertical: 40,
+                  ),
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: 360),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        Text(
+                          'Scegli il modello dell’app',
+                          textAlign: TextAlign.center,
+                          style: AppText.t(21, w: FontWeight.w800),
+                        ),
+                        const SizedBox(height: 10),
+                        Text(
+                          'Seleziona la modalità da usare per le valutazioni.',
+                          textAlign: TextAlign.center,
+                          style: AppText.t(14, c: AppColors.muted, h: 1.5),
+                        ),
+                        const SizedBox(height: 24),
+                        for (final model in AppModel.values)
+                          _ModelOption(
+                            model: model,
+                            selected: selectedModel == model,
+                            onTap: () => ref
+                                .read(appModelProvider.notifier)
+                                .select(model),
+                          ),
+                        const SizedBox(height: 16),
+                        PrimaryButton(
+                          label: 'Continua',
+                          onPressed: () => context.go(AppRoutes.patients),
+                        ),
+                      ],
                     ),
-                    const SizedBox(height: 10),
-                    Text(
-                      'Seleziona la modalità da usare per le valutazioni.',
-                      textAlign: TextAlign.center,
-                      style: AppText.t(14, c: AppColors.muted, h: 1.5),
-                    ),
-                    const SizedBox(height: 24),
-                    for (final model in AppModel.values)
-                      _ModelOption(
-                        model: model,
-                        selected: selectedModel == model,
-                        onTap: () =>
-                            ref.read(appModelProvider.notifier).select(model),
-                      ),
-                    const SizedBox(height: 16),
-                    PrimaryButton(
-                      label: 'Continua',
-                      onPressed: () => context.go(AppRoutes.patients),
-                    ),
-                  ],
+                  ),
                 ),
               ),
-            ),
+              Positioned(
+                top: 18,
+                right: 18,
+                child: Opacity(
+                  opacity: 0.45,
+                  child: Image.asset('assets/images/eye_mark.png', width: 43),
+                ),
+              ),
+            ],
           ),
         ),
       ),
