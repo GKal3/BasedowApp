@@ -52,8 +52,8 @@ class _CameraScreenState extends ConsumerState<CameraScreen>
   bool _streaming = false;
 
   /// true = lo scatto resta bloccato finché il viso non è allineato.
-  /// Lascialo false finché non hai tarato la guida sul tuo telefono.
   static const _requireAlignment = true;
+  
   static const _showMarkerDebug = true;       /// DEBUG
 
   /// La fotocamera specchia l'anteprima frontale, ma non il file dello scatto.
@@ -223,6 +223,15 @@ class _CameraScreenState extends ConsumerState<CameraScreen>
     await _startCamera();
   }
 
+  String _markerMessage(MarkerFailure? f) => switch (f) {
+    MarkerFailure.notFound => 'Pallino non rilevato. Riprova.',
+    MarkerFailure.ambiguous => 'Più pallini verdi visibili. Lascia solo il bollino.',
+    MarkerFailure.cutOff => 'Pallino troppo vicino ai bordi. Spostalo al centro della fronte.',
+    MarkerFailure.implausibleSize => 'Pallino non valido. Controlla che sia ben visibile e piatto.',
+    MarkerFailure.unreadable => 'Impossibile analizzare la foto. Riprova.',
+    null => 'Pallino non rilevato. Riprova.',
+  };
+
   Future<void> _capture() async {
     final c = _controller;
     if (c == null || !c.value.isInitialized || _capturing) return;
@@ -261,18 +270,20 @@ class _CameraScreenState extends ConsumerState<CameraScreen>
           _startTracking(c);
           return;
         }
+
         if (widget.markerMode && boxes != null) {
-          calibration = await ref
+          final result = await ref
               .read(markerDetectorProvider)
               .detect(file.path, boxes);
           if (!mounted) return;
-
           /// DEBUG - start
           if (_showMarkerDebug) {
             await showDialog<void>(
               context: context,
               builder: (ctx) => AlertDialog(
-                title: Text(calibration == null ? 'Pallino NON trovato' : 'Pallino trovato'),
+                title: Text(
+                  result.calibration == null ? 'Pallino NON valido' : 'Pallino trovato',
+                ),
                 content: SingleChildScrollView(
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
@@ -296,13 +307,13 @@ class _CameraScreenState extends ConsumerState<CameraScreen>
             if (!mounted) return;
           }
           /// DEBUG - end
-
+          calibration = result.calibration;
           if (calibration == null) {
-            setState(() => _notice = 'Pallino non rilevato. Riprova.');
+            setState(() => _notice = _markerMessage(result.failure));
             Future.delayed(const Duration(seconds: 3), () {
               if (mounted && _notice != null) setState(() => _notice = null);
             });
-            await _startCamera();
+            _startTracking(c);
             return;
           }
         }
