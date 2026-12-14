@@ -1,10 +1,10 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-enum AppModel { simpleCamera, currentCamera, futureImplementation }
+enum AppModel { simpleCamera, liveGuideCamera, markerCamera }
 
 class AppModelController extends Notifier<AppModel> {
   @override
-  AppModel build() => AppModel.currentCamera;
+  AppModel build() => AppModel.liveGuideCamera;
 
   void select(AppModel model) => state = model;
 }

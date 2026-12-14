@@ -81,14 +81,14 @@ class _ModelOption extends StatelessWidget {
 
   String get title => switch (model) {
     AppModel.simpleCamera => 'Fotocamera semplice',
-    AppModel.currentCamera => 'Fotocamera attuale',
-    AppModel.futureImplementation => 'Nuova implementazione (in sviluppo)',
+    AppModel.liveGuideCamera => 'Fotocamera con guida live',
+    AppModel.markerCamera => 'Fotocamera con rilevamento bollino',
   };
 
   String get description => switch (model) {
     AppModel.simpleCamera => 'Scatto senza guida in tempo reale.',
-    AppModel.currentCamera => 'Scatto con guida e controllo del viso.',
-    AppModel.futureImplementation =>
+    AppModel.liveGuideCamera => 'Scatto con guida e controllo del viso.',
+    AppModel.markerCamera =>
       'Per ora usa la fotocamera attuale come base.',
   };
 
