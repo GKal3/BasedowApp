@@ -43,8 +43,8 @@ Ogni medico accede con il proprio account e vede solo i propri pazienti.
 
 ## Funzionalità
 
-| | Funzionalità |
-|---|---|
+| Funzionalità |
+|---|
 | Registrazione e accesso con email e password (Supabase Auth), con controllo dei requisiti della password |
 | Gestione dei pazienti: creazione, modifica, eliminazione e ricerca per nome |
 | Scheda paziente con dati anagrafici, note cliniche e storico delle valutazioni |
