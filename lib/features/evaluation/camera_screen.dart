@@ -18,6 +18,7 @@ import 'live_face_guide.dart';
 import 'eye_detector.dart';
 import '../../models/calibration.dart';
 import 'marker_detector.dart';
+import 'image_quality.dart';
 
 /// Passo 1: scatto della foto del volto con sagoma guida.
 class CameraScreen extends ConsumerStatefulWidget {
@@ -55,6 +56,7 @@ class _CameraScreenState extends ConsumerState<CameraScreen>
   static const _requireAlignment = true;
   
   static const _showMarkerDebug = true;       /// DEBUG
+  static const _showQualityDebug = true;
 
   /// La fotocamera specchia l'anteprima frontale, ma non il file dello scatto.
   static const _frontPhotoIsMirrored = false;
@@ -232,6 +234,20 @@ class _CameraScreenState extends ConsumerState<CameraScreen>
     null => 'Pallino non rilevato. Riprova.',
   };
 
+  String _qualityMessage(QualityReport r) {
+  // Mostra il primo problema: l'ordine è la priorità.
+  return switch (r.issues.first) {
+    QualityIssue.unreadable => 'Impossibile analizzare la foto. Riprova.',
+    QualityIssue.lowResolution => 'Volto troppo lontano. Avvicinati un po\'.',
+    QualityIssue.blurry => 'Foto sfocata. Tieni fermo il telefono e riprova.',
+    QualityIssue.tooDark => 'Troppo buio. Cerca più luce.',
+    QualityIssue.tooBright => 'Troppa luce. Evita luce diretta o flash.',
+    QualityIssue.clippedDark => 'Zone troppo scure sul viso. Illumina meglio.',
+    QualityIssue.clippedBright => 'Riflessi o zone bruciate. Cambia illuminazione.',
+    QualityIssue.unevenLight => 'Luce non uniforme. Evita luce laterale.',
+  };
+}
+
   Future<void> _capture() async {
     final c = _controller;
     if (c == null || !c.value.isInitialized || _capturing) return;
@@ -269,6 +285,40 @@ class _CameraScreenState extends ConsumerState<CameraScreen>
           });
           _startTracking(c);
           return;
+        }
+
+        // Controllo della qualità dell'immagine: risoluzione, nitidezza, luminosità.
+        if (boxes != null && !widget.simpleMode) {
+          final report = await ref
+              .read(imageQualityProvider)
+              .assess(file.path, boxes);
+          if (!mounted) return;
+
+          if (_showQualityDebug) {
+            await showDialog<void>(
+              context: context,
+              builder: (ctx) => AlertDialog(
+                title: Text(report.passed ? 'Qualità OK' : 'Qualità NON sufficiente'),
+                content: Text(OpenCvQualityAssessor.lastDebug),
+                actions: [
+                  TextButton(
+                    onPressed: () => Navigator.of(ctx).pop(),
+                    child: const Text('OK'),
+                  ),
+                ],
+              ),
+            );
+            if (!mounted) return;
+          }
+
+          if (!report.passed) {
+            setState(() => _notice = _qualityMessage(report));
+            Future.delayed(const Duration(seconds: 3), () {
+              if (mounted && _notice != null) setState(() => _notice = null);
+            });
+            _startTracking(c);
+            return;
+          }
         }
 
         if (widget.markerMode && boxes != null) {

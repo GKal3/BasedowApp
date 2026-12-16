@@ -6,6 +6,7 @@ import 'supabase_auth_repository.dart';
 import 'supabase_patient_repository.dart';
 import '../features/evaluation/eye_detector.dart';
 import '../features/evaluation/marker_detector.dart';
+import '../features/evaluation/image_quality.dart';
 
 final authRepositoryProvider = Provider<AuthRepository>(
   (ref) => SupabaseAuthRepository(),
@@ -23,4 +24,8 @@ final eyeDetectorProvider = Provider<EyeDetector>((ref) {
 
 final markerDetectorProvider = Provider<MarkerDetector>(
   (ref) => OpenCvMarkerDetector(),
+);
+
+final imageQualityProvider = Provider<ImageQualityAssessor>(
+  (ref) => OpenCvQualityAssessor(),
 );

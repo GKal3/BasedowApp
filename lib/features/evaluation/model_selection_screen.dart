@@ -89,7 +89,7 @@ class _ModelOption extends StatelessWidget {
     AppModel.simpleCamera => 'Scatto senza guida in tempo reale.',
     AppModel.liveGuideCamera => 'Scatto con guida e controllo del viso.',
     AppModel.markerCamera =>
-      'Per ora usa la fotocamera attuale come base.',
+      'Scatto con rilevamento del bollino per una maggiore precisione.',
   };
 
   @override
